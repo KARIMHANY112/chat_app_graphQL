@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chat-app
+  namespace: chat-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chat-app
+  template:
+    metadata:
+      labels:
+        app: chat-app
+    spec:
+      containers:
+        - name: chat-app
+          image: your-dockerhub-username/chat-app:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://chat_user:chat_password@postgres:5432/chat_db
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: ALGORITHM
+              value: HS256
+            - name: ACCESS_TOKEN_EXPIRE_MINUTES
+              value: "30"
+          envFrom:
+            - secretRef:
+                name: chat-secrets
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chat-app
+  namespace: chat-app
+spec:
+  selector:
+    app: chat-app
+  type: LoadBalancer
+  ports:
+    - port: 80
+      targetPort: 8000
