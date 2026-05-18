@@ -16,12 +16,15 @@ class RoomType:
     name: str
     created_by: int
 
+
 @strawberry.type
 class MessageType:
     id: int
     content: str
     user_id: int
     room_id: int
+    username: str
+    created_at: str
 
 
 @strawberry.type

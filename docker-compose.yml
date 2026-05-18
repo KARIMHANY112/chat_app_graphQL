@@ -21,6 +21,20 @@ services:
     volumes:
       - redis_data:/data
 
+  app:
+    build: .
+    container_name: chat_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://chat_user:chat_password@chat_postgres:5432/chat_db
+    depends_on:
+      - postgres
+      - redis
+
 volumes:
   postgres_data:
   redis_data:
